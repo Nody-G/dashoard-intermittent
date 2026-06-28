@@ -34,7 +34,7 @@ const Header = ({ activeTab, setActiveTab, contractsCount }) => {
                     onClick={() => setActiveTab('guide')}
                     className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all flex items-center gap-2 ${activeTab === 'guide' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400'}`}
                 >
-                    <i className="fa-solid fa-scale-balanced"></i> Guide Officiel
+                    <i className="fa-solid fa-scale-balanced"></i> Aide
                 </button>
             </div>
         </header>
