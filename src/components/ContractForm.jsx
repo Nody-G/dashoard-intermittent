@@ -48,7 +48,17 @@ const ContractForm = ({ onAddContract, params }) => {
         if (newMode === salaryMode) return;
         const vol = Number(volume) || 1;
         if (newMode === 'unit') {
-            const unitVal = Math.round((salaryInput / vol) * 100) / 100;
+            let totalNetVal = salaryInput;
+            // Si le type courant est 'cost', convertir en net avant de passer en tarif unitaire
+            if (salaryType === 'cost') {
+                const currentVals = getContractValues({
+                    type, volume: vol, salaryType: 'cost',
+                    salaryValue: salaryInput, applyDfs: Number(applyDfs)
+                }, activeParams);
+                totalNetVal = currentVals.net;
+                setSalaryType('net');
+            }
+            const unitVal = Math.round((totalNetVal / vol) * 100) / 100;
             setSalaryInput(unitVal);
         } else {
             const totalVal = Math.round((salaryInput * vol) * 100) / 100;
@@ -227,7 +237,21 @@ const ContractForm = ({ onAddContract, params }) => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div className={salaryType === 'cost' ? "col-span-2" : ""}>
+                    <div>
+                        <label className="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400 flex items-center">
+                            Mode de saisie
+                            <HelpTooltip content="Saisissez soit le montant cumulé total pour l'ensemble du contrat, soit le tarif unitaire par cachet (artistes) ou par heure (techniciens)." />
+                        </label>
+                        <select
+                            value={salaryMode}
+                            onChange={(e) => handleModeChange(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-800 dark:text-white font-semibold"
+                        >
+                            <option value="total">Montant Total</option>
+                            <option value="unit">Tarif Unitaire ({type === '10' ? 'par cachet' : 'par heure'})</option>
+                        </select>
+                    </div>
+                    <div>
                         <label className="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400 flex items-center">
                             Type de base
                             <HelpTooltip content="Le type de salaire de départ : Net (après cotisations), Brut (avant cotisations) ou Coût global (budget total payé par l'employeur)." />
@@ -239,25 +263,9 @@ const ContractForm = ({ onAddContract, params }) => {
                         >
                             <option value="net">Salaire Net</option>
                             <option value="brut">Salaire Brut</option>
-                            <option value="cost">Budget/Coût global</option>
+                            {salaryMode !== 'unit' && <option value="cost">Budget/Coût global</option>}
                         </select>
                     </div>
-                    {salaryType !== 'cost' && (
-                        <div>
-                            <label className="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400 flex items-center">
-                                Mode de saisie
-                                <HelpTooltip content="Saisissez soit le montant cumulé total pour l'ensemble du contrat, soit le tarif unitaire par cachet (artistes) ou par heure (techniciens)." />
-                            </label>
-                            <select
-                                value={salaryMode}
-                                onChange={(e) => handleModeChange(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-800 dark:text-white font-semibold"
-                            >
-                                <option value="total">Montant Total</option>
-                                <option value="unit">Tarif Unitaire ({type === '10' ? 'par cachet' : 'par heure'})</option>
-                            </select>
-                        </div>
-                    )}
                 </div>
 
                 <div>
